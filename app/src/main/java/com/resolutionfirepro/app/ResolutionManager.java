@@ -1,6 +1,7 @@
 package com.resolutionfirepro.app;
 
 import android.content.pm.PackageManager;
+import java.lang.reflect.Method;
 import rikka.shizuku.Shizuku;
 
 public class ResolutionManager {
@@ -29,8 +30,13 @@ public class ResolutionManager {
     private static void executar(String comando) {
         new Thread(() -> {
             try {
-                Process processo = Shizuku.newProcess(
-                        new String[]{"sh", "-c", comando}, null, null);
+                Method metodo = Shizuku.class.getDeclaredMethod(
+                        "newProcess", String[].class,
+                        String[].class, String.class);
+                metodo.setAccessible(true);
+                Process processo = (Process) metodo.invoke(null,
+                        (Object) new String[]{"sh", "-c", comando},
+                        null, null);
                 processo.waitFor();
             } catch (Exception e) {
                 e.printStackTrace();
